@@ -1,24 +1,24 @@
-import { Urbanist, Cormorant, JetBrains_Mono } from 'next/font/google';
+import { Playfair_Display, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-/* Urbanist — body, UI, labels */
-const urbanist = Urbanist({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  weight: ['200', '300', '400', '500', '600', '700', '800', '900'],
-  display: 'swap',
-});
-
-/* Cormorant — display name in hero only */
-const cormorant = Cormorant({
+/* Playfair Display — editorial serif for display headings */
+const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-display',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '700', '800'],
   style: ['normal', 'italic'],
   display: 'swap',
 });
 
-/* JetBrains Mono — labels and section markers */
+/* Plus Jakarta Sans — geometric, slightly wider letterforms, great for data/tech */
+const jakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  weight: ['300', '400', '500', '600'],
+  display: 'swap',
+});
+
+/* JetBrains Mono — labels, dates, metadata */
 const mono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
@@ -27,23 +27,23 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: 'Dylan Cheballah — Data Engineer',
+  title: 'Dylan Cheballah — Technology Consultant',
   description:
-    'Data Engineer & System Analyst based in Johannesburg. Building data systems that turn raw complexity into clean, meaningful output.',
-  keywords: 'data engineer, system analyst, SQL, Python, ETL, Johannesburg',
+    'Technology Consultant and Data Engineer based in Johannesburg. Hands-on experience in enterprise data systems, internal tooling, and client delivery at Hollard Insurance via Convergenc3.',
+  keywords: 'data engineer, technology consultant, SQL, Python, Johannesburg, Convergenc3, Hollard',
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#070707',
+  themeColor: '#0C0C0E',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${urbanist.variable} ${cormorant.variable} ${mono.variable}`}
+      className={`${playfair.variable} ${jakartaSans.variable} ${mono.variable}`}
     >
       <body>{children}</body>
     </html>

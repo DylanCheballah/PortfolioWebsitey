@@ -46,7 +46,7 @@ export default function CursorGlow() {
         pointerEvents: 'none',
         zIndex: 9998,
         background:
-          'radial-gradient(circle, rgba(109,40,217,0.06) 0%, rgba(124,58,237,0.03) 40%, transparent 68%)',
+          'radial-gradient(circle, rgba(34,211,238,0.04) 0%, rgba(34,211,238,0.015) 40%, transparent 68%)',
         willChange: 'transform',
       }}
     />

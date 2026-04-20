@@ -4,19 +4,21 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /*
- * Floating right-edge section navigator.
- * Appears after the hero; tracks active section via IntersectionObserver.
- * Each dot represents a section — active one glows and shows a label.
+ * Floating right-edge section indicator — appears after the hero,
+ * tracks the active section, works over both dark and light backgrounds.
  */
 
 const SECTIONS = [
-  { id: 'about',      num: '01', label: 'About'      },
-  { id: 'experience', num: '02', label: 'Experience'  },
-  { id: 'projects',   num: '03', label: 'Projects'    },
-  { id: 'skills',     num: '04', label: 'Skills'      },
-  { id: 'education',  num: '05', label: 'Education'   },
-  { id: 'contact',    num: '06', label: 'Contact'     },
+  { id: 'about',      num: '01', label: 'Profile'    },
+  { id: 'experience', num: '02', label: 'Work'        },
+  { id: 'projects',   num: '03', label: 'Projects'   },
+  { id: 'skills',     num: '04', label: 'Stack'       },
+  { id: 'contact',    num: '05', label: 'Contact'     },
 ];
+
+const C     = '#22d3ee';
+const V     = '#8b5cf6';
+const TRACK = 'rgba(255,255,255,0.08)';
 
 export default function SectionNav() {
   const [active,  setActive]  = useState('');
@@ -24,19 +26,15 @@ export default function SectionNav() {
   const [hovered, setHovered] = useState('');
 
   useEffect(() => {
-    // Show after scrolling past hero
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.85);
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.75);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Track active section with IntersectionObserver
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
+      entries => {
+        entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
       },
-      { rootMargin: '-40% 0px -50% 0px', threshold: 0 }
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
     );
 
     SECTIONS.forEach(({ id }) => {
@@ -50,44 +48,40 @@ export default function SectionNav() {
     };
   }, []);
 
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.nav
-          key="section-nav"
-          initial={{ opacity: 0, x: 16 }}
+          key="snav"
+          initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 16 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          exit={{ opacity: 0, x: 12 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Section navigation"
+          className="hide-mobile"
           style={{
             position: 'fixed',
             right: 'clamp(1rem, 2.5vw, 2.5rem)',
             top: '50%',
             transform: 'translateY(-50%)',
-            zIndex: 40,
+            zIndex: 50,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-end',
-            gap: '1.6rem',
-            pointerEvents: 'auto',
+            gap: '1.5rem',
           }}
         >
           {/* Vertical rail */}
           <div style={{
             position: 'absolute',
-            right: '4px',
-            top: 0, bottom: 0,
-            width: '1px',
-            background: 'linear-gradient(to bottom, transparent, rgba(124,58,237,0.22), transparent)',
+            right: '3.5px', top: 0, bottom: 0, width: 1,
+            background: `linear-gradient(to bottom,transparent,${C}40,${V}30,transparent)`,
           }} />
 
           {SECTIONS.map(({ id, num, label }) => {
-            const isActive = active === id;
+            const isActive  = active === id;
             const isHovered = hovered === id;
 
             return (
@@ -97,18 +91,9 @@ export default function SectionNav() {
                 onMouseEnter={() => setHovered(id)}
                 onMouseLeave={() => setHovered('')}
                 aria-label={`Go to ${label}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.6rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: 0,
-                  position: 'relative',
-                }}
+                style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', background: 'none', border: 'none', cursor: 'pointer', padding: 0, position: 'relative' }}
               >
-                {/* Label — appears on hover or active */}
+                {/* Label — slides in on hover / active */}
                 <AnimatePresence>
                   {(isHovered || isActive) && (
                     <motion.span
@@ -118,11 +103,15 @@ export default function SectionNav() {
                       transition={{ duration: 0.18 }}
                       style={{
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '0.56rem',
-                        letterSpacing: '0.2em',
+                        fontSize: '0.54rem',
+                        letterSpacing: '0.22em',
                         textTransform: 'uppercase',
-                        color: isActive ? 'var(--p5)' : 'var(--text-4)',
+                        color: isActive ? C : 'rgba(238,236,234,0.5)',
                         whiteSpace: 'nowrap',
+                        /* Dark pill so it's readable on cream sections too */
+                        background: 'rgba(6,6,6,0.7)',
+                        padding: '0.2rem 0.55rem',
+                        backdropFilter: 'blur(4px)',
                       }}
                     >
                       {num} · {label}
@@ -133,18 +122,21 @@ export default function SectionNav() {
                 {/* Dot */}
                 <motion.div
                   animate={{
-                    width:     isActive ? '8px' : '4px',
-                    height:    isActive ? '8px' : '4px',
-                    background: isActive ? 'var(--p4)' : 'var(--text-4)',
+                    width:     isActive ? 8 : isHovered ? 6 : 4,
+                    height:    isActive ? 8 : isHovered ? 6 : 4,
+                    background: isActive
+                      ? C
+                      : isHovered
+                      ? 'rgba(238,236,234,0.55)'
+                      : 'rgba(238,236,234,0.18)',
                     boxShadow: isActive
-                      ? '0 0 10px rgba(139,92,246,0.8), 0 0 4px rgba(167,139,250,0.4)'
-                      : 'none',
+                      ? `0 0 12px ${C}, 0 0 4px ${C}80`
+                      : isHovered
+                      ? '0 0 0 1px rgba(238,236,234,0.35)'
+                      : '0 0 0 1px rgba(238,236,234,0.16)',
                   }}
-                  transition={{ duration: 0.25 }}
-                  style={{
-                    borderRadius: '50%',
-                    flexShrink: 0,
-                  }}
+                  transition={{ duration: 0.22 }}
+                  style={{ borderRadius: '50%', flexShrink: 0 }}
                 />
               </button>
             );
