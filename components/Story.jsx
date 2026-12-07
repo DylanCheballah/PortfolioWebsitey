@@ -299,7 +299,7 @@ export default function Story() {
           </section>
 
           {/* ─── Moment: reception ──────────────────────────── */}
-          <figure className="moment theme-ink">
+          <figure className="moment theme-bone">
             <div className="moment-img par">
               <img src="/photos/reception-dlamini-zuma.webp" alt="Dylan with Nkosazana Dlamini-Zuma at a diplomatic reception" />
             </div>

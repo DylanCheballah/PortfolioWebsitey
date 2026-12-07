@@ -24,6 +24,8 @@ export default function Odometer({ value, className = '' }) {
     const ctx = gsap.context(() => {
       columns.forEach((col, i) => {
         const target = Number(col.dataset.digit);
+        // The server-rendered inline transform shows the right year without JS; hand control to GSAP.
+        col.style.transform = '';
         if (reduce) {
           gsap.set(col, { yPercent: -(10 + target) * (100 / 20) });
           return;
@@ -51,7 +53,11 @@ export default function Odometer({ value, className = '' }) {
         {chars.map((c, i) =>
           /\d/.test(c) ? (
             <span key={i} className="odo-window">
-              <span className="odo-col" data-digit={c}>
+              <span
+                className="odo-col"
+                data-digit={c}
+                style={{ transform: `translateY(${-(10 + Number(c)) * 5}%)` }}
+              >
                 {[...DIGITS, ...DIGITS].map((d, j) => (
                   <span key={j}>{d}</span>
                 ))}

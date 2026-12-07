@@ -7,8 +7,9 @@
   --ink: #111111;
   --ink-2: #1c1c1c;
   --red: #c8102e;
+  --navy: #14284b;
   --muted-on-bone: #55524c;
-  --muted-on-ink: #a3a09a;
+  --muted-on-ink: #b9c3d8;
   --muted-on-red: #f6d9dd;
 
   --display: var(--font-display), Impact, 'Arial Narrow', sans-serif;
@@ -50,7 +51,8 @@ h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
 
 /* ── Themes ─────────────────────────────────────────────── */
 .theme-bone { background: var(--bone); color: var(--ink); --muted: var(--muted-on-bone); --rule: #cfcac0; }
-.theme-ink  { background: var(--ink);  color: var(--bone); --muted: var(--muted-on-ink); --rule: #2e2e2e; }
+.theme-ink  { background: var(--navy); color: var(--bone); --muted: var(--muted-on-ink); --rule: rgba(239,236,230,.18); }
+.theme-ink .ch-label span { color: #ff6b7f; }
 .theme-red  { background: var(--red);  color: var(--bone); --muted: var(--muted-on-red); --rule: rgba(239,236,230,.35); }
 
 /* Sections stack like cards: each new one slides over the last with rounded top corners. */
@@ -78,6 +80,7 @@ main > section:not(.hero),
 .giant-ink { color: var(--ink); }
 .giant-bone { color: var(--bone); }
 .giant-red { color: var(--red); }
+.theme-ink .giant-red { color: var(--bone); }
 
 /* ── Top bar ────────────────────────────────────────────── */
 .bar {
@@ -239,7 +242,7 @@ main > section:not(.hero),
   border-bottom: 3px solid var(--red); padding-bottom: 10px;
   overflow-wrap: normal;
 }
-.contact-email:hover { color: var(--red); }
+.contact-email:hover { color: #ff6b7f; }
 .contact-links { display: flex; gap: 32px; flex-wrap: wrap; font-size: 18px; font-weight: 500; }
 .contact-links a { text-decoration: none; border-bottom: 1px solid currentColor; }
 .foot { margin-top: auto; display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; padding-top: 40px; }
