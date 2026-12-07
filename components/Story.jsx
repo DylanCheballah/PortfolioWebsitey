@@ -296,8 +296,8 @@ export default function Story() {
           </Role>
 
           <figure className="moment rise">
-            <div className="moment-img par">
-              <img src="/photos/reception.jpg" alt="Dylan with Nkosazana Dlamini-Zuma at a diplomatic reception" />
+            <div className="moment-img">
+              <img src="/photos/reception.webp" alt="Dylan with Nkosazana Dlamini-Zuma at a diplomatic reception" />
             </div>
             <figcaption className="moment-cap">
               <p className="lede-date">1 November 2025</p>
