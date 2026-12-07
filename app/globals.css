@@ -184,6 +184,9 @@ h1, h2, h3, h4 { color: var(--ink); }
 .role-body li::before { content: ''; position: absolute; left: 2px; top: 23px; width: 7px; height: 1px; background: var(--accent); }
 .role-body ul > li:last-child { border-bottom: 1px solid var(--rule); }
 
+.role-more { display: flex; flex-direction: column; gap: 20px; }
+.role-toggle { display: none; }
+
 .teams-intro { color: var(--muted); margin-bottom: -8px; }
 .role-body .teams { display: flex; flex-wrap: wrap; gap: 10px; }
 .role-body .teams li { border: 1px solid var(--rule); border-radius: 999px; padding: 6px 16px; font-weight: 500; color: var(--ink); background: var(--paper); }
@@ -225,8 +228,59 @@ h1, h2, h3, h4 { color: var(--ink); }
 .foot { margin-top: clamp(64px, 8vw, 120px); display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; padding: 24px 0 32px; border-top: 1px solid var(--rule); }
 .foot a { text-decoration: none; }
 
+/* ── Cursor trail ───────────────────────────────────────── */
+.trail-canvas { position: fixed; inset: 0; z-index: 70; pointer-events: none; mix-blend-mode: multiply; }
+.trail-dot {
+  position: fixed; left: 0; top: 0; z-index: 71; pointer-events: none;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); opacity: 0;
+  transition: opacity .3s ease, background-color .25s ease, border-color .25s ease, scale .25s ease;
+  border: 1px solid transparent;
+  will-change: transform;
+}
+.trail-dot.is-hover { background: rgba(37, 65, 217, 0.06); border: 0.5px solid rgba(37, 65, 217, 0.55); }
+
+/* ── Phone chapter bar (hidden on larger screens) ────────── */
+.mnav { display: none; }
+
 /* ── Small screens ──────────────────────────────────────── */
 @media (max-width: 860px) {
+  body { font-size: 16px; }
+  :root { --gap-section: 72px; }
+
+  .mnav {
+    display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60;
+    background: rgba(21, 21, 21, 0.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-radius: 999px; padding: 6px; box-shadow: 0 10px 30px rgba(21, 21, 21, 0.18);
+    transform: translateY(140%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .mnav.is-shown { transform: none; }
+  .mnav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .mnav ul::-webkit-scrollbar { display: none; }
+  .mnav a {
+    display: block; padding: 10px 14px; border-radius: 999px; white-space: nowrap;
+    color: #cfcfca; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 40px;
+  }
+  .mnav a[aria-current='true'] { background: var(--paper); color: var(--ink); }
+  main { padding-bottom: 72px; }
+
+  .role-more { display: none; }
+  .role-body.is-open .role-more { display: flex; }
+  .role-toggle {
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 8px;
+    background: none; border: 1px solid var(--rule); border-radius: 999px;
+    padding: 10px 16px; min-height: 44px; font: inherit; font-weight: 500; font-size: 15px; color: var(--ink); cursor: pointer;
+  }
+  .role-toggle::after { content: '+'; color: var(--accent); font-weight: 600; }
+  .role-body.is-open .role-toggle::after { content: '–'; }
+  .role { padding: 36px 0; gap: 20px; }
+  .role-lead { font-size: 20px; }
+  .ch-years { font-size: clamp(56px, 17vw, 96px); }
+  .ch-head { margin-bottom: 36px; }
+  .hero { min-height: auto; padding-top: 88px; gap: 28px; }
+  .hero-name { font-size: clamp(56px, 17vw, 96px); }
+  .hero-portrait { width: 112px; }
+  .contact-email { font-size: clamp(20px, 6vw, 28px); }
   .bar { grid-template-columns: 1fr auto; }
   .bar-chapter { display: none; }
   .bar-nav a:not(.bar-cv) { display: none; }

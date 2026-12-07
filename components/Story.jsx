@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import Odometer from './Odometer';
+import CursorTrail from './CursorTrail';
 
 const EMAIL = 'cheballahdylan02@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/dylan-cheballah-0b8051249/';
@@ -59,8 +60,10 @@ function ChapterHead({ n, title, from, to }) {
   );
 }
 
-/* A role: the left side (logo + company) stays pinned while the details scroll past. */
-function Role({ logo, flag, company, role, dates, where, children }) {
+/* A role: the left side (logo + company) stays pinned while the details scroll past.
+   On phones the details fold away behind "Show details" so the page stays easy to skim. */
+function Role({ logo, flag, company, role, dates, where, lead, children }) {
+  const [open, setOpen] = useState(false);
   return (
     <article className="role">
       <div className="role-aside">
@@ -73,14 +76,54 @@ function Role({ logo, flag, company, role, dates, where, children }) {
           {where && <><br />{where}</>}
         </p>
       </div>
-      <div className="role-body">{children}</div>
+      <div className={`role-body ${open ? 'is-open' : ''}`}>
+        {lead && <p className="role-lead">{lead}</p>}
+        <div className="role-more">{children}</div>
+        <button type="button" className="role-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? 'Hide details' : 'Show details'}
+        </button>
+      </div>
     </article>
+  );
+}
+
+/* Phone-only chapter bar, pinned to the bottom of the screen within thumb reach. */
+const MOBILE_NAV = [
+  { id: 'glance', label: 'Overview' },
+  { id: 'ch-1', label: '2022' },
+  { id: 'ch-2', label: '2025' },
+  { id: 'ch-3', label: '2026' },
+  { id: 'ch-4', label: 'Now' },
+  { id: 'contact', label: 'Contact' },
+];
+
+function MobileNav({ active }) {
+  const listRef = useRef(null);
+  useEffect(() => {
+    // Centre the current chapter inside the bar without ever scrolling the page itself.
+    const list = listRef.current;
+    const el = list?.querySelector(`[data-id="${active}"]`);
+    if (list && el) list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+  }, [active]);
+  return (
+    <nav className={`mnav ${active ? 'is-shown' : ''}`} aria-label="Chapters">
+      <ul ref={listRef}>
+        {MOBILE_NAV.map((n) => (
+          <li key={n.id}>
+            <a href={`#${n.id}`} data-id={n.id} aria-current={active === n.id ? 'true' : undefined}>
+              {n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
 export default function Story() {
   const root = useRef(null);
   const [chapter, setChapter] = useState('');
+  const [active, setActive] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -111,14 +154,22 @@ export default function Story() {
           trigger: sec,
           start: 'top 50%',
           end: 'bottom 50%',
-          onToggle: (self) => self.isActive && setChapter(sec.dataset.chapter),
+          onToggle: (self) => {
+            if (!self.isActive) return;
+            setChapter(sec.dataset.chapter);
+            setActive(sec.id);
+          },
         });
       });
       ScrollTrigger.create({
         trigger: '.hero',
         start: 'top top',
         end: 'bottom 50%',
-        onToggle: (self) => self.isActive && setChapter(''),
+        onToggle: (self) => {
+          if (!self.isActive) return;
+          setChapter('');
+          setActive('');
+        },
       });
 
       if (reduce) return;
@@ -192,6 +243,8 @@ export default function Story() {
 
   return (
     <div ref={root}>
+      <CursorTrail />
+      <MobileNav active={active === 'skills' ? 'ch-4' : active} />
       <header className="bar">
         <a href="#top" className="bar-name">Dylan Cheballah</a>
         <span className="bar-chapter" aria-live="polite">{chapter}</span>
@@ -226,7 +279,7 @@ export default function Story() {
         </section>
 
         {/* ─── At a glance ──────────────────────────────────── */}
-        <section className="glance theme-stone" id="glance">
+        <section className="glance theme-stone" id="glance" data-chapter="Experience at a glance">
           <div className="wrap">
             <div className="section-head">
               <h2 className="h2">Experience at a glance</h2>
@@ -286,8 +339,9 @@ export default function Story() {
             company="Embassy of Algeria"
             role="IT and Infrastructure Support"
             dates="Aug – Sep 2025, Pretoria"
+          
+            lead="My first full-time job: keeping an embassy's people and network running."
           >
-            <p className="role-lead">My first full-time job: keeping an embassy's people and network running.</p>
             <ul>
               <li>Day-to-day IT support for embassy staff: hardware, software and user issues</li>
               <li>Looked after the network and IT infrastructure, from setup to troubleshooting</li>
@@ -320,8 +374,9 @@ export default function Story() {
               company="Convergenc3"
               role="Junior Technology Consultant"
               dates="Oct 2025 – now, Johannesburg"
+            
+              lead="Convergenc3 places me with clients, and I build the company's own tools in between."
             >
-              <p className="role-lead">Convergenc3 places me with clients, and I build the company's own tools in between.</p>
               <h4>Software Engineer, internal products <span>Oct 2025 – Jan 2026</span></h4>
               <ul>
                 <li>Built the onboarding platform the company uses for new graduates and experienced hires, so each person gets the tasks and content for their role</li>
@@ -335,8 +390,9 @@ export default function Story() {
               </ul>
             </Role>
 
-            <Role logo="/logos/hollard.png" company="Hollard" role="Data and Systems Analyst" dates="Jan – May 2026">
-              <p className="role-lead">Inside one of South Africa's largest insurers, finding out why reports didn't add up.</p>
+            <Role logo="/logos/hollard.png" company="Hollard" role="Data and Systems Analyst" dates="Jan – May 2026"
+              lead="Inside one of South Africa's largest insurers, finding out why reports didn't add up."
+            >
               <ul>
                 <li>Used SQL to pull, clean and check data across several of Hollard's systems</li>
                 <li>Tracked down data problems that were affecting the accuracy of reports, and found where they came from</li>
@@ -352,8 +408,9 @@ export default function Story() {
         <section className="chapter wrap" id="ch-3" data-chapter="Chapter 3  Business engineering">
           <ChapterHead n="3" title="Business engineering" from="2026" />
 
-          <Role logo="/logos/wesbank.png" company="WesBank" role="Business Engineer" dates="Jul – Nov 2026">
-            <p className="role-lead">Helping a bank's leadership decide what to build, and what to build first.</p>
+          <Role logo="/logos/wesbank.png" company="WesBank" role="Business Engineer" dates="Jul – Nov 2026"
+            lead="Helping a bank's leadership decide what to build, and what to build first."
+          >
             <p className="teams-intro">I interviewed executives and ran workshops with</p>
             <ul className="teams" aria-label="Teams">
               <li>Operations</li>
@@ -381,8 +438,9 @@ export default function Story() {
               role="Agentic AI Engineer, through Convergenc3"
               dates="Nov 2026 – now"
               where="Client name is confidential"
+            
+              lead="I work with the client's team to understand how their product is used, then keep the engineering honest."
             >
-              <p className="role-lead">I work with the client's team to understand how their product is used, then keep the engineering honest.</p>
               <ul>
                 <li>Run workshops with the client's team to map how users move through their product</li>
                 <li>Set up the Hermes agent harness, so coding agents work on the client's code in a controlled way</li>
@@ -411,7 +469,7 @@ export default function Story() {
         </section>
 
         {/* ─── Skills ─────────────────────────────────────── */}
-        <section className="skills wrap" data-chapter="Skills">
+        <section className="skills wrap" id="skills" data-chapter="Skills">
           <div className="section-head">
             <h2 className="h2">Skills</h2>
           </div>
